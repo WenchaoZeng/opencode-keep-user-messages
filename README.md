@@ -154,7 +154,13 @@ Use `publish.sh` to validate and publish the package to npm:
 ./publish.sh 1.2.0       # set an explicit version, commit, tag, and publish
 ```
 
-A real publish requires a clean Git worktree and an authenticated npm session (`npm login`). After publishing, the script creates a local commit and `v<version>` tag, then runs `git push && git push --tags`.
+A real publish requires a clean Git worktree and an authenticated session on the official npm registry. If your local npm uses a mirror (such as `npmmirror`), log in to the official registry explicitly:
+
+```bash
+npm login --registry=https://registry.npmjs.org/
+```
+
+`publish.sh` always publishes to `https://registry.npmjs.org/`, regardless of the local `npm config get registry` setting. After publishing, the script creates a local commit and `v<version>` tag, then runs `git push && git push --tags`.
 
 ## License
 

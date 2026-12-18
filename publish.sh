@@ -3,8 +3,11 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# 始终发布到官方 npm，避免受本机 npm 镜像配置影响。
+readonly registry="https://registry.npmjs.org/"
+
 usage() {
-  cat <<'EOF'
+  cat <<EOF
 用法：
   ./publish.sh --dry-run
   ./publish.sh
@@ -17,7 +20,9 @@ usage() {
   ./publish.sh 1.2.0            # 使用指定版本，提交、打 tag 并发布
 
 说明：
-  - 正式发布会要求 Git 工作区干净，并且已执行 npm login。
+  - 正式发布会要求 Git 工作区干净，并且已登录官方 npm：
+    npm login --registry=${registry}
+  - 发布使用官方 registry：${registry}
   - 发布成功后会在本地提交版本变更并创建 v<version> tag，然后自动执行：
     git push && git push --tags
 EOF
@@ -96,8 +101,9 @@ if ! git diff --quiet || ! git diff --cached --quiet || [[ -n "$(git ls-files --
   exit 1
 fi
 
-if ! npm whoami >/dev/null 2>&1; then
-  echo "npm 未登录，请先执行 npm login" >&2
+if ! npm whoami --registry="$registry" >/dev/null 2>&1; then
+  echo "npm 未登录官方 registry（npmmirror 登录无效），请先执行：" >&2
+  echo "  npm login --registry=$registry" >&2
   exit 1
 fi
 
@@ -123,7 +129,7 @@ if [[ -n "$version_arg" ]]; then
 fi
 
 version="$(read_version)"
-if npm view "${name}@${version}" version >/dev/null 2>&1; then
+if npm view "${name}@${version}" --registry="$registry" version >/dev/null 2>&1; then
   echo "版本 ${name}@${version} 已存在于 npm，请升级版本后再发布" >&2
   exit 1
 fi
@@ -133,8 +139,8 @@ node --check keep-user-messages.ts
 echo "检查 npm 打包内容..."
 npm pack --dry-run
 
-echo "发布 ${name}@${version}..."
-npm publish --access public
+echo "发布 ${name}@${version} 到 ${registry}..."
+npm publish --access public --registry="$registry"
 published=1
 
 if [[ "$bumped" == "1" ]]; then

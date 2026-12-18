@@ -158,7 +158,13 @@ $XDG_CONFIG_HOME/opencode/plugins/keep-user-messages/<sessionID>.json
 ./publish.sh 1.2.0       # 使用指定版本，提交、打 tag 并发布
 ```
 
-正式发布要求 Git 工作区干净，并且已执行 `npm login`。脚本发布成功后会在本地创建提交和 `v<version>` tag，并自动执行 `git push && git push --tags`。
+正式发布要求 Git 工作区干净，并且已登录官方 npm registry。如果本机 npm 配置了镜像（例如 `npmmirror`），请显式登录官方 registry：
+
+```bash
+npm login --registry=https://registry.npmjs.org/
+```
+
+`publish.sh` 始终发布到 `https://registry.npmjs.org/`，不受本地 `npm config get registry` 配置影响。脚本发布成功后会在本地创建提交和 `v<version>` tag，并自动执行 `git push && git push --tags`。
 
 ## 许可证
 
