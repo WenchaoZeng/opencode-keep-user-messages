@@ -75,7 +75,7 @@ OpenCode 会自动加载配置目录 `plugins` 下的插件。如果安装后没
    </conversation-checkpoint>
    ```
 
-   同时附带提醒：若摘要与原始用户消息冲突，以原始用户消息为准。
+   同时附带提醒：若摘要与原始用户消息冲突，以原始用户消息为准；`<recent-context>` 中的 `[User]:` 条目与原始用户消息一致，按时间顺序靠后的要求覆盖先前冲突的要求。
 4. 对 provider native compaction，插件会在上下文最前面插入一条包含相同归档内容和优先级提醒的 synthetic 用户消息，不改动提供商加密的 compression 数据。
 5. `compaction` hook 只读复用冻结快照，不会在压缩请求中重写归档。
 6. 收到 `session.deleted` 事件时删除对应会话的存档文件。
@@ -101,7 +101,7 @@ $XDG_CONFIG_HOME/opencode/plugins/keep-user-messages/<sessionID>.json
 - 只保留**用户消息文本**；assistant/tool 输出、图片、附件和 skill 正文不会归档。
 - 压缩本身仍走 OpenCode 原生流程；插件只负责恢复原始用户消息，不替换摘要。
 - 每次压缩后请求都会重新注入所有已归档的用户消息。用户消息很长、会话很多时，会额外消耗上下文 token。
-- OpenCode 也会把最近保留的消息序列化到检查点的 `<recent-context>` 里。因此最近保留窗口内的用户消息可能同时出现在 `## 原始用户消息` 和 `<recent-context>` 中。这是一个已知的重复问题，后续版本可能会优化。
+- OpenCode 也会把最近保留的消息序列化到检查点的 `<recent-context>` 里。插件有意在 `## 原始用户消息` 中保留全量用户消息，因此最近保留窗口内的用户消息也会同时出现在 `<recent-context>` 中。这是有意接受的重复而非去重目标：它让所有用户消息保持在同一个权威的时间顺序列表中，而不是把最近要求降级到较弱的历史上下文定位里。注入提醒会说明 `<recent-context>` 中的 `[User]:` 条目与原始用户消息一致，以及冲突时的优先顺序。
 - 仅支持 OpenCode V2，其插件 API 可能随版本变化。
 
 ## 开发

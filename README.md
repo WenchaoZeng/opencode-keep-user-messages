@@ -75,7 +75,7 @@ If OpenCode uses `$XDG_CONFIG_HOME/opencode`, place the symlink or copy under `$
    </conversation-checkpoint>
    ```
 
-   It also adds a reminder that original user messages take priority if the summary conflicts with them.
+   It also adds a reminder that original user messages take priority if the summary conflicts with them, and that `[User]:` entries in `<recent-context>` match the original user messages with later requirements taking precedence.
 4. For provider-native compaction, the plugin prepends a synthetic user message with the same archived content and priority reminder, leaving the provider's encrypted compaction data untouched.
 5. The `compaction` hook reuses the frozen snapshot for the compaction request without rewriting it.
 6. On `session.deleted`, the session archive is removed.
@@ -97,7 +97,7 @@ Each file contains only the session's archived user message IDs and text, is wri
 - Only **user message text** is preserved. Assistant/tool output, images, attachments, and skill bodies are not archived by this plugin.
 - Compaction itself still uses OpenCode's native flow; the plugin only restores original user messages and does not replace the summary.
 - All archived user messages are re-injected on post-compaction requests. Very long sessions with large user messages will use additional context tokens.
-- OpenCode also serializes recent messages into `<recent-context>` inside the checkpoint. User messages in that recent tail may appear both in `## 原始用户消息` and in `<recent-context>`. This is a known duplication and may be optimized in a future version.
+- OpenCode also serializes recent messages into `<recent-context>` inside the checkpoint. The plugin intentionally keeps the full user-message list in `## 原始用户消息`, so user messages in that recent tail also appear in `<recent-context>`. This is accepted duplication rather than a deduplication target: it keeps all user messages in one authoritative chronological list instead of moving recent requirements into a weaker historical-context framing. The injected reminder clarifies that `[User]:` entries in `<recent-context>` match the original user messages and how conflicts are ordered.
 - Only OpenCode V2 is supported. Plugin APIs may change between OpenCode versions.
 
 ## Development

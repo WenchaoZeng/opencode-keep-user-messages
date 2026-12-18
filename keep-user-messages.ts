@@ -14,6 +14,8 @@ const directory = pathToFileURL(join(configDirectory, "plugins", "keep-user-mess
 const run = promisify(execFile)
 const heading = "## 原始用户消息"
 const reminder = "注意：若本摘要与开头的原始用户消息冲突，以原始用户消息为准。"
+// 保留全量用户消息注入，并说明 recent-context 中的用户条目与原始用户消息一致。
+const summaryReminder = "注意：开头的原始用户消息是真实用户要求的权威版本；<recent-context> 是最近对话的逐字记录，其中 [User]: 条目与原始用户消息一致。若摘要与它们冲突，以原始用户消息为准；按时间顺序，靠后的用户要求覆盖先前冲突的要求。"
 
 type Original = { id: string; text: string }
 type Archive = {
@@ -157,9 +159,10 @@ function inject(event: SessionContext, checkpointID: string | null, prefix: stri
   const checkpoint = event.messages[index]
   const part = checkpoint?.content[0]
   if (checkpoint?.role === "user" && part?.type === "text" && part.text.startsWith("<conversation-checkpoint>")) {
+    const note = part.text.includes("<recent-context>") ? summaryReminder : reminder
     event.messages[index] = {
       ...checkpoint,
-      content: [{ ...part, text: `${prefix}\n\n${part.text}\n\n${reminder}` }, ...checkpoint.content.slice(1)],
+      content: [{ ...part, text: `${prefix}\n\n${part.text}\n\n${note}` }, ...checkpoint.content.slice(1)],
     }
     return
   }
