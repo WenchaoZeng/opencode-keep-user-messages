@@ -32,33 +32,66 @@ OpenCode 在长会话中会把上下文压缩成 LLM 生成的摘要，并保留
 
 ## 安装
 
-克隆仓库：
+共提供四种安装方式。
+
+### 方式一：从 npm 安装（推荐）
+
+使用 OpenCode CLI 安装已发布的包：
 
 ```bash
-git clone https://github.com/<your-username>/opencode-keep-user-messages.git
+opencode plugin add opencode-keep-user-messages@latest
 ```
 
-确保 OpenCode 插件目录存在，然后把插件软链过去：
+或在全局 `~/.config/opencode/opencode.jsonc`（或项目级 `opencode.jsonc`）中添加：
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["opencode-keep-user-messages"]
+}
+```
+
+### 方式二：克隆仓库并软链（适合本地开发）
+
+克隆仓库，确保 OpenCode 插件目录存在，然后把插件软链过去：
 
 ```bash
+git clone https://github.com/WenchaoZeng/opencode-keep-user-messages.git
 mkdir -p ~/.config/opencode/plugins
 ln -s "$(pwd)/opencode-keep-user-messages/keep-user-messages.ts" \
   ~/.config/opencode/plugins/keep-user-messages.ts
 ```
 
-如果不想使用软链，也可以直接复制文件：
+修改克隆仓库中的文件后，重新加载 OpenCode 即可生效。
+
+### 方式三：克隆仓库并复制文件（固定快照）
+
+克隆仓库后直接复制文件，不使用软链：
 
 ```bash
+git clone https://github.com/WenchaoZeng/opencode-keep-user-messages.git
 mkdir -p ~/.config/opencode/plugins
 cp opencode-keep-user-messages/keep-user-messages.ts \
   ~/.config/opencode/plugins/keep-user-messages.ts
+```
+
+### 方式四：直接让 OpenCode Agent 安装
+
+在 OpenCode 会话中粘贴下面的提示词：
+
+```text
+帮我安装 OpenCode 插件 `opencode-keep-user-messages`。
+优先使用 npm 包：执行 `opencode plugin add opencode-keep-user-messages@latest`。
+如果 npm 不可用，则克隆 https://github.com/WenchaoZeng/opencode-keep-user-messages.git，并将 `keep-user-messages.ts` 软链或复制到 `~/.config/opencode/plugins/keep-user-messages.ts`（或 `$XDG_CONFIG_HOME/opencode/plugins/keep-user-messages.ts`）。
+运行时的存档目录保持在 `~/.config/opencode/plugins/keep-user-messages/`，不要提交到插件仓库。
+安装后重新加载 OpenCode 或重启，确认插件正常加载且没有报错。
 ```
 
 OpenCode 会自动加载配置目录 `plugins` 下的插件。如果安装后没有生效，执行 `/reload` 或重启 OpenCode。
 
 ### 使用 `XDG_CONFIG_HOME`
 
-如果 OpenCode 使用 `$XDG_CONFIG_HOME/opencode`，请把软链或副本放在 `$XDG_CONFIG_HOME/opencode/plugins/` 下。
+如果 OpenCode 使用 `$XDG_CONFIG_HOME/opencode`，请把软链或副本放在 `$XDG_CONFIG_HOME/opencode/plugins/` 下；npm CLI 安装会自动使用相同的 OpenCode 配置目录。
 
 ## 工作原理
 
@@ -113,6 +146,19 @@ $XDG_CONFIG_HOME/opencode/plugins/keep-user-messages/<sessionID>.json
 3. 修改后重新加载 OpenCode。
 
 运行时的存档位于 OpenCode 配置目录，不在本仓库内。
+
+### 发布
+
+使用 `publish.sh` 校验并发布到 npm：
+
+```bash
+./publish.sh --dry-run   # 只检查语法和 npm 打包内容，不发布
+./publish.sh             # 发布当前版本
+./publish.sh patch       # 升级 patch 版本，提交、打 tag 并发布
+./publish.sh 1.2.0       # 使用指定版本，提交、打 tag 并发布
+```
+
+正式发布要求 Git 工作区干净，并且已执行 `npm login`。脚本发布成功后会在本地创建提交和 `v<version>` tag，并自动执行 `git push && git push --tags`。
 
 ## 许可证
 

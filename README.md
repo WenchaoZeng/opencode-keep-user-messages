@@ -32,33 +32,66 @@ This plugin keeps the original user message text across compaction boundaries. I
 
 ## Installation
 
-Clone the repository:
+There are four ways to install the plugin.
+
+### Method 1: Install from npm (recommended)
+
+Install the published package with the OpenCode CLI:
 
 ```bash
-git clone https://github.com/<your-username>/opencode-keep-user-messages.git
+opencode plugin add opencode-keep-user-messages@latest
 ```
 
-Create the OpenCode plugins directory if it does not exist, then symlink the plugin into it:
+Or add it to your global `~/.config/opencode/opencode.jsonc` (or a project-level `opencode.jsonc`):
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["opencode-keep-user-messages"]
+}
+```
+
+### Method 2: Clone and symlink (local development)
+
+Clone the repository, create the OpenCode plugins directory if it does not exist, then symlink the plugin into it:
 
 ```bash
+git clone https://github.com/WenchaoZeng/opencode-keep-user-messages.git
 mkdir -p ~/.config/opencode/plugins
 ln -s "$(pwd)/opencode-keep-user-messages/keep-user-messages.ts" \
   ~/.config/opencode/plugins/keep-user-messages.ts
 ```
 
-Alternatively, copy the file instead of symlinking:
+Edits in the cloned repository take effect after reloading OpenCode.
+
+### Method 3: Clone and copy (fixed snapshot)
+
+Clone the repository and copy the file instead of symlinking:
 
 ```bash
+git clone https://github.com/WenchaoZeng/opencode-keep-user-messages.git
 mkdir -p ~/.config/opencode/plugins
 cp opencode-keep-user-messages/keep-user-messages.ts \
   ~/.config/opencode/plugins/keep-user-messages.ts
+```
+
+### Method 4: Ask OpenCode to install it for you
+
+Paste this prompt into an OpenCode session:
+
+```text
+Install the OpenCode plugin `opencode-keep-user-messages` for me.
+Prefer installing it from npm by running `opencode plugin add opencode-keep-user-messages@latest`.
+If npm is unavailable, clone https://github.com/WenchaoZeng/opencode-keep-user-messages.git and symlink or copy `keep-user-messages.ts` into `~/.config/opencode/plugins/keep-user-messages.ts` (or `$XDG_CONFIG_HOME/opencode/plugins/keep-user-messages.ts`).
+Keep runtime archives under `~/.config/opencode/plugins/keep-user-messages/` and out of the repository.
+Reload OpenCode or restart it, then verify the plugin loads without errors.
 ```
 
 OpenCode loads plugins in the config `plugins` directory automatically. If the plugin is not picked up after installation, run `/reload` or restart OpenCode.
 
 ### Using `XDG_CONFIG_HOME`
 
-If OpenCode uses `$XDG_CONFIG_HOME/opencode`, place the symlink or copy under `$XDG_CONFIG_HOME/opencode/plugins/` instead.
+If OpenCode uses `$XDG_CONFIG_HOME/opencode`, place the symlink or copy under `$XDG_CONFIG_HOME/opencode/plugins/` instead. The npm CLI installation uses the same OpenCode config location automatically.
 
 ## How it works
 
@@ -109,6 +142,19 @@ The plugin is a single TypeScript file with no build step.
 3. Reload OpenCode after changes.
 
 Runtime archives are stored under the OpenCode config directory, not in this repository.
+
+### Publishing
+
+Use `publish.sh` to validate and publish the package to npm:
+
+```bash
+./publish.sh --dry-run   # validate syntax and npm package contents
+./publish.sh             # publish the current version
+./publish.sh patch       # bump patch version, commit, tag, and publish
+./publish.sh 1.2.0       # set an explicit version, commit, tag, and publish
+```
+
+A real publish requires a clean Git worktree and an authenticated npm session (`npm login`). After publishing, the script creates a local commit and `v<version>` tag, then runs `git push && git push --tags`.
 
 ## License
 

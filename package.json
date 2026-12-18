@@ -1,0 +1,36 @@
+{
+  "name": "opencode-keep-user-messages",
+  "version": "1.0.0",
+  "description": "OpenCode V2 plugin that preserves original user messages across context compaction",
+  "type": "module",
+  "exports": {
+    ".": "./keep-user-messages.ts"
+  },
+  "files": [
+    "keep-user-messages.ts",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode-plugin",
+    "opencode",
+    "plugin",
+    "compaction",
+    "context"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WenchaoZeng/opencode-keep-user-messages.git"
+  },
+  "homepage": "https://github.com/WenchaoZeng/opencode-keep-user-messages#readme",
+  "bugs": {
+    "url": "https://github.com/WenchaoZeng/opencode-keep-user-messages/issues"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.6.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
