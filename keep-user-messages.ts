@@ -175,7 +175,7 @@ function inject(event: SessionContext, checkpointID: string | null, prefix: stri
 }
 
 /**
- * 只读复用压缩请求中已有检查点对应的冻结快照。
+ * 为压缩和临时生成请求只读复用已有检查点的冻结快照。
  */
 async function reuseFrozen(ctx: Plugin.Context, event: SessionContext, cached?: CachedSnapshot) {
   const native = nativeWindow(event.messages)
@@ -201,12 +201,12 @@ async function reuseFrozen(ctx: Plugin.Context, event: SessionContext, cached?: 
 }
 
 /**
- * 按会话保存用户原文，主对话与压缩请求共享冻结快照。
+ * 按会话保存用户原文，主对话、压缩和临时生成请求共享冻结快照。
  */
 export default Plugin.define({
   id: "keep-user-messages",
   /**
-   * 注册主请求与压缩钩子及会话清理监听。
+   * 注册请求钩子及会话清理监听。
    */
   async setup(ctx) {
     const cache = new Map<string, CachedSnapshot>()
@@ -241,6 +241,15 @@ export default Plugin.define({
         await reuseFrozen(ctx, event, cache.get(event.sessionID))
       } catch {
         console.warn(`[keep-user-messages] ${event.sessionID} 快照读取失败，继续内置压缩`)
+      }
+    })
+
+    // 临时提示词不参与存档，只复用主请求已冻结的原文。
+    await ctx.session.hook("generate", async event => {
+      try {
+        await reuseFrozen(ctx, event, cache.get(event.sessionID))
+      } catch {
+        console.warn(`[keep-user-messages] ${event.sessionID} 快照读取失败，继续临时生成`)
       }
     })
 
